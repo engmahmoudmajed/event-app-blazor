@@ -1,0 +1,219 @@
+/* wwwroot/css/app.css - EventEase Custom Styles */
+
+/* ============================================
+   FONTS & BASE
+   ============================================ */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+
+html,
+body {
+  font-family: "Inter", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  scroll-behavior: smooth;
+}
+
+/* ============================================
+   NAVBAR
+   ============================================ */
+.navbar {
+  padding: 0.75rem 0;
+}
+
+.navbar-brand {
+  font-size: 1.35rem;
+  letter-spacing: -0.5px;
+}
+
+/* ============================================
+   HERO BANNER (Index page)
+   ============================================ */
+.hero-banner {
+  background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 60%, #084298 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Remove focus outline on non-interactive elements (headings in heroes) */
+h1:focus,
+h2:focus,
+h3:focus,
+h4:focus,
+h5:focus,
+h6:focus,
+.hero-banner *:focus:not(button):not(a):not(input):not(select):not(textarea) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Ensure event-hero title has no invisible border */
+.event-hero h1,
+.event-hero h1:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.hero-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
+    transparent 1px,
+    transparent 20px
+  );
+}
+
+/* ============================================
+   EVENT CARD
+   ============================================ */
+.event-card {
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+  cursor: pointer;
+  border: none !important;
+}
+
+.event-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(13, 110, 253, 0.15) !important;
+}
+
+.event-card .description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ============================================
+   EVENT HERO (Details page)
+   ============================================ */
+.event-hero {
+  height: 280px;
+  position: relative;
+}
+
+.event-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(0, 0, 0, 0.2) 60%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+/* ============================================
+   FORMS & VALIDATION
+   ============================================ */
+.valid.modified:not([type="checkbox"]) {
+  outline: 2px solid #198754;
+  outline-offset: -1px;
+}
+
+.invalid {
+  outline: 2px solid #dc3545;
+  outline-offset: -1px;
+}
+
+.validation-message {
+  color: #dc3545;
+  font-size: 0.85rem;
+}
+
+/* ============================================
+   PROGRESS BAR ANIMATION
+   ============================================ */
+.progress-bar {
+  transition: width 0.6s ease;
+}
+
+/* ============================================
+   TOAST NOTIFICATIONS
+   ============================================ */
+.toast {
+  min-width: 280px;
+}
+
+/* ============================================
+   FOOTER
+   ============================================ */
+.footer {
+  font-size: 0.875rem;
+}
+
+/* ============================================
+   LOADING PROGRESS (Blazor builtin)
+   ============================================ */
+.loading-progress {
+  position: relative;
+  display: block;
+  width: 8rem;
+  height: 8rem;
+  margin: 20vh auto 1rem;
+}
+
+.loading-progress circle {
+  fill: none;
+  stroke: #e0e0e0;
+  stroke-width: 0.6rem;
+  transform-origin: 50% 50%;
+  transform: rotate(-90deg);
+}
+
+.loading-progress circle:last-child {
+  stroke: #1b6ec2;
+  stroke-dasharray: calc(3.141 * var(--blazor-load-percentage, 0%) * 0.8), 500%;
+  transition: stroke-dasharray 0.05s ease-in-out;
+}
+
+.loading-progress-text {
+  position: absolute;
+  text-align: center;
+  font-weight: bold;
+  inset: calc(20vh + 3.25rem) 0 auto;
+  opacity: 0.4;
+}
+
+.loading-progress-text:after {
+  content: var(--blazor-load-percentage-text, "Loading");
+}
+
+/* ============================================
+   BLAZOR ERROR UI
+   ============================================ */
+#blazor-error-ui {
+  background: #fff3cd;
+  bottom: 0;
+  box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.15);
+  display: none;
+  left: 0;
+  padding: 0.75rem 1.25rem;
+  position: fixed;
+  width: 100%;
+  z-index: 1100;
+}
+
+#blazor-error-ui .dismiss {
+  cursor: pointer;
+  position: absolute;
+  right: 1rem;
+  top: 0.5rem;
+  font-size: 1.2rem;
+}
+
+/* ============================================
+   UTILITIES
+   ============================================ */
+.sticky-top {
+  z-index: 1020;
+}
+
+.text-white-75 {
+  color: rgba(255, 255, 255, 0.75) !important;
+}

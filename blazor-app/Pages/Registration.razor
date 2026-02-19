@@ -1,0 +1,104 @@
+@* Pages/Registration.razor - User registration/login form *@
+@page "/register"
+@using blazor_app.Models
+@inject SessionStateService SessionState
+@inject NavigationManager Navigation
+
+<PageTitle>Register - EventEase</PageTitle>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            @if (SessionState.IsLoggedIn)
+            {
+                <div class="card border-0 shadow-sm text-center p-4">
+                    <i class="bi bi-check-circle-fill text-success display-4 mb-3"></i>
+                    <h4>You're already logged in!</h4>
+                    <p class="text-muted">Welcome back, <strong>@SessionState.CurrentUser!.Name</strong>.</p>
+                    <a href="/" class="btn btn-primary">Browse Events</a>
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow">
+                    <div class="card-header bg-primary text-white text-center py-4">
+                        <i class="bi bi-calendar-event display-6 mb-2 d-block"></i>
+                        <h4 class="mb-0 fw-bold">Join EventEase</h4>
+                        <p class="mb-0 mt-1 text-white-50 small">Create your account to register for events</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <EditForm Model="@_user" OnValidSubmit="HandleSubmit" FormName="registrationForm">
+                            <DataAnnotationsValidator />
+                            <ValidationSummary class="alert alert-danger small" />
+
+                            <div class="mb-3">
+                                <label for="name" class="form-label fw-semibold">
+                                    <i class="bi bi-person me-1"></i>Full Name
+                                </label>
+                                <InputText id="name" @bind-Value="_user.Name" class="form-control"
+                                           placeholder="Enter your full name" />
+                                <ValidationMessage For="@(() => _user.Name)" class="text-danger small" />
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="email" class="form-label fw-semibold">
+                                    <i class="bi bi-envelope me-1"></i>Email Address
+                                </label>
+                                <InputText id="email" @bind-Value="_user.Email" class="form-control"
+                                           placeholder="name@example.com" />
+                                <ValidationMessage For="@(() => _user.Email)" class="text-danger small" />
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="company" class="form-label fw-semibold">
+                                    <i class="bi bi-building me-1"></i>Company / Organization
+                                </label>
+                                <InputText id="company" @bind-Value="_user.Company" class="form-control"
+                                           placeholder="Your company or organization name" />
+                                <ValidationMessage For="@(() => _user.Company)" class="text-danger small" />
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary py-2" disabled="@_isSubmitting">
+                                    @if (_isSubmitting)
+                                    {
+                                        <span class="spinner-border spinner-border-sm me-2"></span>
+                                        <span>Creating Account...</span>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-rocket-takeoff me-2"></i>
+                                        <span>Create Account & Continue</span>
+                                    }
+                                </button>
+                                <a href="/" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i>Cancel
+                                </a>
+                            </div>
+                        </EditForm>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private User _user = new();
+    private bool _isSubmitting = false;
+
+    private async Task HandleSubmit()
+    {
+        _isSubmitting = true;
+        try
+        {
+            await Task.Delay(600); // Simulate API call
+            SessionState.SetUser(_user);
+            Navigation.NavigateTo("/");
+        }
+        finally
+        {
+            _isSubmitting = false;
+        }
+    }
+}

@@ -1,0 +1,79 @@
+@* Components/EventCard.razor - Reusable event card component *@
+@using blazor_app.Models
+@inject NavigationManager Navigation
+@inject SessionStateService SessionState
+@inject EventService EventService
+
+<div class="card h-100 shadow-sm event-card" @onclick="NavigateToDetails">
+    <img src="@Event.ImageUrl" class="card-img-top" alt="@Event.Name"
+         style="height: 180px; object-fit: cover;"
+         onerror="this.src='https://placehold.co/400x200?text=Event'" />
+    <div class="card-body">
+        <h5 class="card-title text-primary">@Event.Name</h5>
+        <p class="card-text text-muted small">
+            <i class="bi bi-calendar3"></i>&nbsp;@Event.Date.ToString("MMM dd, yyyy HH:mm")
+        </p>
+        <p class="card-text small">
+            <i class="bi bi-geo-alt-fill text-danger"></i>&nbsp;@Event.Location
+        </p>
+        <p class="card-text description text-muted small">
+            @(Event.Description.Length > 100 ? Event.Description[..100] + "..." : Event.Description)
+        </p>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <span class="badge bg-info text-dark">@Event.Registrations.Count / @Event.Capacity registered</span>
+            @if (IsRegistered)
+            {
+                <span class="badge bg-success"><i class="bi bi-check-circle"></i> Registered</span>
+            }
+            else if (Event.Registrations.Count >= Event.Capacity)
+            {
+                <span class="badge bg-danger">Full</span>
+            }
+        </div>
+    </div>
+    <div class="card-footer bg-transparent border-top-0 pb-3">
+        <button class="btn btn-primary btn-sm w-100" @onclick="Register" @onclick:stopPropagation
+                disabled="@(IsRegistered || Event.Registrations.Count >= Event.Capacity || !SessionState.IsLoggedIn)">
+            @if (!SessionState.IsLoggedIn)
+            {
+                <span><i class="bi bi-person-plus"></i> Login to Register</span>
+            }
+            else if (IsRegistered)
+            {
+                <span><i class="bi bi-check-lg"></i> Already Registered</span>
+            }
+            else if (Event.Registrations.Count >= Event.Capacity)
+            {
+                <span><i class="bi bi-x-circle"></i> Event Full</span>
+            }
+            else
+            {
+                <span><i class="bi bi-ticket-perforated"></i> Register Now</span>
+            }
+        </button>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public Event Event { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<Event> OnRegister { get; set; }
+
+    private bool IsRegistered => SessionState.CurrentUser?.RegisteredEventIds.Contains(Event.Id) ?? false;
+
+    private void NavigateToDetails()
+    {
+        Navigation.NavigateTo($"/event/{Event.Id}");
+    }
+
+    private async Task Register()
+    {
+        if (SessionState.CurrentUser != null && !IsRegistered && Event.Registrations.Count < Event.Capacity)
+        {
+            await OnRegister.InvokeAsync(Event);
+        }
+    }
+}

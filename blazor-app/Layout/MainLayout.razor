@@ -1,0 +1,87 @@
+﻿@* Layout/MainLayout.razor - Main layout with EventEase navigation *@
+@inherits LayoutComponentBase
+@inject SessionStateService SessionState
+
+<div class="page">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="/">
+                <i class="bi bi-calendar-event-fill me-2 fs-5"></i>
+                EventEase
+            </a>
+            <button class="navbar-toggler border-0" type="button" @onclick="ToggleNavMenu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="@NavMenuCssClass navbar-collapse">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">
+                            <i class="bi bi-grid me-1"></i>Events
+                        </NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="/attendance">
+                            <i class="bi bi-clipboard2-check me-1"></i>Attendance
+                        </NavLink>
+                    </li>
+                </ul>
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+                    @if (SessionState.CurrentUser != null)
+                    {
+                        <li class="nav-item me-2">
+                            <span class="nav-link text-white-75">
+                                <i class="bi bi-person-circle me-1"></i>
+                                <strong>@SessionState.CurrentUser.Name</strong>
+                            </span>
+                        </li>
+                        <li class="nav-item">
+                            <button class="btn btn-outline-light btn-sm" @onclick="Logout">
+                                <i class="bi bi-box-arrow-right me-1"></i>Logout
+                            </button>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <NavLink class="btn btn-light btn-sm text-primary fw-semibold" href="/register">
+                                <i class="bi bi-person-plus me-1"></i>Register / Login
+                            </NavLink>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        @Body
+    </main>
+
+    <footer class="footer border-top bg-light text-muted mt-5 py-4">
+        <div class="container text-center">
+            <p class="mb-1">
+                <i class="bi bi-calendar-event-fill text-primary me-1"></i>
+                <strong>EventEase</strong> — Event Management Platform
+            </p>
+            <small>&copy; 2025 EventEase. Built with .NET 10 Blazor WebAssembly.</small>
+        </div>
+    </footer>
+</div>
+
+@code {
+    private bool collapseNavMenu = true;
+
+    private string? NavMenuCssClass => collapseNavMenu ? "collapse" : null;
+
+    private void ToggleNavMenu()
+    {
+        collapseNavMenu = !collapseNavMenu;
+    }
+
+    private void Logout()
+    {
+        SessionState.ClearUser();
+        collapseNavMenu = true;
+        StateHasChanged();
+    }
+}

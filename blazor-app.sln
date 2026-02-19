@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "blazor-app", "blazor-app\blazor-app.csproj", "{A5B2F519-A208-4B25-B534-8BC7CB3820CC}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A5B2F519-A208-4B25-B534-8BC7CB3820CC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A5B2F519-A208-4B25-B534-8BC7CB3820CC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A5B2F519-A208-4B25-B534-8BC7CB3820CC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A5B2F519-A208-4B25-B534-8BC7CB3820CC}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

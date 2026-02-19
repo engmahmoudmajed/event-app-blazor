@@ -1,0 +1,57 @@
+## .NET / Blazor WebAssembly .gitignore
+
+# Build outputs
+bin/
+obj/
+
+# NuGet packages
+packages/
+*.nupkg
+*.snupkg
+.nuget/
+
+# Visual Studio & Rider
+.vs/
+.idea/
+*.user
+*.suo
+*.userprefs
+*.sln.cache
+*_i.c
+*_p.c
+*.ncb
+*.opensdf
+*.sdf
+*.aps
+*.tlb
+*.tlh
+riderModule.iml
+/_ReSharper.Caches/
+
+# macOS
+.DS_Store
+**/.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+
+# Logs
+*.log
+logs/
+
+# Published output
+publish/
+wwwroot/dist/
+
+# Blazor WASM build artefacts
+*.wasm
+*.br
+*.gz
+
+# dotnet tools
+.config/
+
+# Test results
+TestResults/
+coverage/
+*.coveragexml

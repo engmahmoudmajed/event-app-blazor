@@ -1,0 +1,165 @@
+@* Pages/Index.razor - Event list page *@
+@page "/"
+@using blazor_app.Models
+@inject EventService EventService
+@inject SessionStateService SessionState
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<PageTitle>EventEase - Browse Events</PageTitle>
+
+<div class="hero-banner mb-5">
+    <div class="container py-5 text-center">
+        <h1 class="display-5 fw-bold text-white mb-3">Discover Amazing Events</h1>
+        <p class="lead text-white-50 mb-4">Register for upcoming conferences, workshops, and networking events</p>
+        @if (!SessionState.IsLoggedIn)
+        {
+            <a href="/register" class="btn btn-light btn-lg px-4">
+                <i class="bi bi-person-plus"></i> Get Started — It's Free
+            </a>
+        }
+    </div>
+</div>
+
+<div class="container">
+    @if (_events == null)
+    {
+        <div class="text-center py-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-3">Loading events...</p>
+        </div>
+    }
+    else
+    {
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group shadow-sm">
+                    <span class="input-group-text bg-white border-end-0">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" class="form-control border-start-0 ps-0"
+                           placeholder="Search events by name, location or description..."
+                           @bind="_searchTerm" @bind:event="oninput" />
+                    @if (!string.IsNullOrEmpty(_searchTerm))
+                    {
+                        <button class="btn btn-outline-secondary" @onclick="() => _searchTerm = string.Empty">
+                            <i class="bi bi-x-lg"></i>
+                        </button>
+                    }
+                </div>
+            </div>
+            <div class="col-md-5 text-md-end mt-3 mt-md-0">
+                <span class="badge bg-secondary fs-6">
+                    <i class="bi bi-calendar-event"></i> @FilteredEvents.Count() event@(FilteredEvents.Count() != 1 ? "s" : "") found
+                </span>
+            </div>
+        </div>
+
+        @if (!FilteredEvents.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-calendar-x display-1 text-muted"></i>
+                <h4 class="mt-3 text-muted">No events found</h4>
+                <p class="text-muted">Try adjusting your search criteria.</p>
+                <button class="btn btn-outline-primary" @onclick="() => _searchTerm = string.Empty">
+                    Clear Search
+                </button>
+            </div>
+        }
+        else
+        {
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                @foreach (var evt in FilteredEvents)
+                {
+                    <div class="col">
+                        <EventCard Event="@evt" OnRegister="HandleRegister" />
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@if (_toastMessage != null)
+{
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 9999;">
+        <div class="toast show align-items-center text-white @_toastClass border-0" role="alert">
+            <div class="d-flex">
+                <div class="toast-body"><i class="bi @_toastIcon me-2"></i>@_toastMessage</div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" @onclick="() => _toastMessage = null"></button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Event>? _events;
+    private string _searchTerm = "";
+    private string? _toastMessage;
+    private string _toastClass = "bg-success";
+    private string _toastIcon = "bi-check-circle";
+
+    private IEnumerable<Event> FilteredEvents =>
+        _events?.Where(e =>
+            string.IsNullOrEmpty(_searchTerm) ||
+            e.Name.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            e.Location.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase) ||
+            e.Description.Contains(_searchTerm, StringComparison.OrdinalIgnoreCase)
+        ) ?? Enumerable.Empty<Event>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        SessionState.OnChange += StateHasChanged;
+        await LoadEvents();
+    }
+
+    private async Task LoadEvents()
+    {
+        _events = await EventService.GetEventsAsync();
+    }
+
+    private async Task HandleRegister(Event evt)
+    {
+        if (SessionState.CurrentUser == null)
+        {
+            Navigation.NavigateTo("/register");
+            return;
+        }
+
+        var success = await EventService.RegisterForEventAsync(evt.Id, SessionState.CurrentUser);
+        if (success)
+        {
+            SessionState.CurrentUser.RegisteredEventIds.Add(evt.Id);
+            await LoadEvents();
+            ShowToast($"Successfully registered for \"{evt.Name}\"!", "bg-success", "bi-check-circle");
+            StateHasChanged();
+        }
+        else
+        {
+            ShowToast("Could not register. You may already be registered or the event is full.", "bg-warning text-dark", "bi-exclamation-triangle");
+        }
+    }
+
+    private void ShowToast(string message, string cssClass, string icon)
+    {
+        _toastMessage = message;
+        _toastClass = cssClass;
+        _toastIcon = icon;
+        StateHasChanged();
+        _ = HideToastAfterDelay();
+    }
+
+    private async Task HideToastAfterDelay()
+    {
+        await Task.Delay(4000);
+        _toastMessage = null;
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        SessionState.OnChange -= StateHasChanged;
+    }
+}
